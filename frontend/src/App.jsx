@@ -740,6 +740,7 @@ function Workspace({ account, onLogout, logoutError }) {
             <TaskTable
               tasks={workItems.filter((item) => item.type === "TASK" && (!taskProject || String(item.requirementId) === taskProject))}
               projects={new Map(requirements.map((item) => [item.id, item.projectName]))}
+              showAssignee={isManager}
               onUpdateStatus={isManager ? undefined : handleUpdateTask}
               updatesDisabled={busy}
             />

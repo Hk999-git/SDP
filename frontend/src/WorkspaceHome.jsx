@@ -62,7 +62,9 @@ export function TaskDashboard({ tasks, requirements, isManager, commentsUrl, req
           <h2><Icon name="alert" /> Needs attention</h2>
           <span className="section-count">{attention.length}</span>
         </div>
-        {attention.length > 0 ? <TaskTable tasks={attention} projects={names} /> : <p>No blocked or overdue tasks.</p>}
+        {attention.length > 0 ? (
+          <TaskTable tasks={attention} projects={names} showAssignee={isManager} />
+        ) : <p>No blocked or overdue tasks.</p>}
       </section>
       <section className="panel" aria-label="Task list">
         <div className="section-heading">
@@ -75,7 +77,7 @@ export function TaskDashboard({ tasks, requirements, isManager, commentsUrl, req
             </select>
           </div>
         </div>
-        <TaskTable tasks={shownTasks} projects={names} />
+        <TaskTable tasks={shownTasks} projects={names} showAssignee={isManager} />
       </section>
       <RecentComments url={commentsUrl} requestJson={requestJson} />
     </div>
@@ -146,12 +148,22 @@ function RecentComments({ url, requestJson }) {
   );
 }
 
-export function TaskTable({ tasks, projects, onUpdateStatus, updatesDisabled }) {
+export function TaskTable({ tasks, projects, onUpdateStatus, updatesDisabled, showAssignee }) {
   if (!tasks.length) return <p>No tasks to show.</p>;
   return (
     <div className="task-table-scroll">
       <table className="workspace-task-table">
-        <thead><tr><th>Task</th><th>Project</th><th>Status</th><th>Due date</th><th>Contributed by</th><th>Comments</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Due date</th>
+            {showAssignee && <th>Assignee</th>}
+            <th>Contributor</th>
+            <th>Comments</th>
+          </tr>
+        </thead>
         <tbody>{tasks.map((task) => (
           <tr key={task.id}>
             <td><a href={"#task/" + task.id}><span className="task-key">TASK-{task.id}</span> {task.title}</a></td>
@@ -167,6 +179,7 @@ export function TaskTable({ tasks, projects, onUpdateStatus, updatesDisabled }) 
               </span>
             )}</td>
             <td><DueDate task={task} /></td>
+            {showAssignee && <td>{task.assigneeName ?? "—"}</td>}
             <td>{task.contributorName ?? "—"}</td>
             <td>{task.commentCount ?? 0}</td>
           </tr>
